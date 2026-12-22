@@ -1,8 +1,11 @@
 {
   "name": "tennis_app",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "private": true,
+  "description": "Baseline Racket Lab: estimate tennis racket weight, balance and swingweight after adding mass, compare setups and log court tests. Next.js app; records stay in browser storage.",
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",

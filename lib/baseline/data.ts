@@ -322,12 +322,14 @@ export function progressSummary(matches: Match[], sessions: PracticeSession[], e
 }
 export function suggestedDrill(match: Match) {
   const focus = (match.focus || "").toLowerCase();
-  if (/return/.test(focus)) return "return";
-  if (/volley|net|approach/.test(focus)) return "transition";
-  if (/footwork|movement|split|recover/.test(focus)) return "movement";
-  if (/wall/.test(focus)) return "wall";
-  if (/serve/.test(focus)) return "serve";
-  if (/rally|depth|consisten/.test(focus)) return "depth";
+  // Whole words (with common inflections) only: substrings such as the
+  // "serve" in "reserve" or the "net" in "network" must not match.
+  if (/\breturn(?:s|ing)?\b/.test(focus)) return "return";
+  if (/\b(?:volley(?:s|ing)?|net|approach(?:es|ing)?)\b/.test(focus)) return "transition";
+  if (/\b(?:footwork|movement|split|recover(?:y|ing|ed)?)\b/.test(focus)) return "movement";
+  if (/\bwall\b/.test(focus)) return "wall";
+  if (/\bserv(?:e|es|ing)\b/.test(focus)) return "serve";
+  if (/\b(?:rally|rallies|rallying|depth|consisten(?:t|cy|tly))\b/.test(focus)) return "depth";
   return match.firstServe !== null ? "serve" : "depth";
 }
 
