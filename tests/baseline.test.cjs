@@ -404,6 +404,20 @@ test('Practice focus takes priority over availability of serve statistics', () =
   assert.equal(suggestedDrill({...progressMatch,focus:'Serve placement'}),'serve');
   assert.equal(suggestedDrill({...progressMatch,focus:'Footwork recovery'}),'movement');
 });
+test('Suggested drill matches whole focus words, not substrings of other words', () => {
+  // "reserve"/"deserve" contain "serve" and "network"/"internet" contain
+  // "net"; with no serve statistics the fallback is the depth drill.
+  for (const focus of ['Reserve energy late', 'Network with hitting partners', 'Internet video review', 'Deserve a rest day', 'Planet alignment']) {
+    assert.equal(suggestedDrill({...progressMatch,focus}),'depth',focus);
+  }
+  // Genuine keywords and their common inflections still match.
+  assert.equal(suggestedDrill({...progressMatch,focus:'Serves to the backhand'}),'serve');
+  assert.equal(suggestedDrill({...progressMatch,focus:'Returning second serves'}),'return');
+  assert.equal(suggestedDrill({...progressMatch,focus:'Volleys and net play'}),'transition');
+  assert.equal(suggestedDrill({...progressMatch,focus:'Split-step recovery'}),'movement');
+  assert.equal(suggestedDrill({...progressMatch,focus:'Rally consistency'}),'depth');
+  assert.equal(suggestedDrill({...progressMatch,focus:'Wall session'}),'wall');
+});
 test('Share links preserve Unicode specs without IDs or private notes', () => {
   const s = {...newSetup(),id:'private-id',name:'Javi · competición 🎾',notes:'Private note',lead12:3};
   const hash = shareSetupHash(s); const decoded = decodeURIComponent(hash);
