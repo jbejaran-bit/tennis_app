@@ -376,7 +376,7 @@ test("Racket imported numbers cannot be strings and grip counts are integral", (
   assert.ok(!isSetup({ ...newSetup(), strings: 41 }));
 });
 
-const { progressSummary, suggestedDrill, shiftDate } = load("lib/baseline/data.ts");
+const { progressSummary, suggestedDrill, shiftDate, validDate, dateLabel } = load("lib/baseline/data.ts");
 const { shareSetupHash, readSharedSetup } = load("lib/baseline/racquet.ts");
 const progressMatch = {id:'real',opponent:'Partner',score:'6-4',surface:'hard',style:'Unknown',result:'win',date:'2026-10-09',firstServe:null,unforcedErrors:null};
 test('Progress windows exclude future, older and sample matches and keep zero stats', () => {
@@ -388,6 +388,16 @@ test('Progress calendar arithmetic handles leap years and daylight saving bounda
   assert.equal(shiftDate('2024-03-01',-1),'2024-02-29');
   assert.equal(shiftDate('2026-03-09',-1),'2026-03-08');
   assert.equal(progressSummary([],[],'2026-10-09',84).weekly.length,12);
+});
+test('Date labels never roll nonexistent calendar dates into a different day', () => {
+  for (const value of ['2026-02-29','2026-02-31','2026-04-31','2026-13-01','2026-00-10','2026-01-00','not-a-date','']) {
+    assert.equal(validDate(value), false, value);
+    assert.equal(dateLabel(value), value);
+  }
+  assert.equal(validDate('2024-02-29'), true);
+  assert.match(dateLabel('2024-02-29'), /2024/);
+  assert.notEqual(dateLabel('2024-02-29'), '2024-02-29');
+  assert.match(dateLabel('2026-12-22'), /2026/);
 });
 test('Practice focus takes priority over availability of serve statistics', () => {
   assert.equal(suggestedDrill({...progressMatch,focus:'Return placement',firstServe:60}),'return');
